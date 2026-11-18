@@ -1,4 +1,8 @@
+import Link from 'next/link';
+import { deleteProject } from '@/app/projects/actions';
+
 interface ProjectCardProps {
+    id?: number;
     title: string;
     description: string;
     technologies: string[];
@@ -6,6 +10,7 @@ interface ProjectCardProps {
 }
 
 export default function ProjectCard({
+    id,
     title,
     description,
     technologies,
@@ -31,6 +36,25 @@ export default function ProjectCard({
                         View Project
                     </a>
                 </p>
+            )}
+            {id !== undefined && (
+                <div className="mt-4 flex gap-3">
+                    <Link
+                        href={`/projects/${id}/edit`}
+                        className="rounded border border-slate-400 px-3 py-1"
+                    >
+                        Edit
+                    </Link>
+                    <form action={deleteProject}>
+                        <input type="hidden" name="id" value={id} />
+                        <button
+                            type="submit"
+                            className="rounded border border-red-600 px-3 py-1 text-red-700"
+                        >
+                            Delete
+                        </button>
+                    </form>
+                </div>
             )}
         </article>
     );

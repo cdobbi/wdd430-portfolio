@@ -24,7 +24,12 @@ function getPool(): Pool {
         if (!process.env.DATABASE_URL) {
             throw new Error('DATABASE_URL is not configured');
         }
-        pool = new Pool({ connectionString: process.env.DATABASE_URL });
+        pool = new Pool({
+            connectionString: process.env.DATABASE_URL,
+            ssl: process.env.DATABASE_URL.includes('render.com')
+                ? { rejectUnauthorized: false }
+                : undefined,
+        });
     }
     return pool;
 }
@@ -52,6 +57,45 @@ export async function getProjectById(id: number): Promise<Project | null> {
         [id]
     );
     return result.rows.length ? toProject(result.rows[0]) : null;
+}
+
+export async function createProjectRecord(
+    title: string,
+    description: string,
+    technologies: string[],
+    yearCompleted: number
+): Promise<Project> {
+    const result = await getPool().query<ProjectRow>(
+        `INSERT INTO projects (title, description, type, technologies, year_completed)
+         VALUES ($1, $2, 'personal', $3, $4)
+         RETURNING id, title, description, type, technologies, link`,
+        [title, description, technologies, yearCompleted]
+    );
+    return toProject(result.rows[0]);
+}
+
+export async function updateProjectRecord(
+    id: number,
+    title: string,
+    description: string,
+    technologies: string[]
+): Promise<Project | null> {
+    const result = await getPool().query<ProjectRow>(
+        `UPDATE projects
+         SET title = $1, description = $2, technologies = $3
+         WHERE id = $4
+         RETURNING id, title, description, type, technologies, link`,
+        [title, description, technologies, id]
+    );
+    return result.rows.length ? toProject(result.rows[0]) : null;
+}
+
+export async function deleteProjectRecord(id: number): Promise<boolean> {
+    const result = await getPool().query(
+        'DELETE FROM projects WHERE id = $1',
+        [id]
+    );
+    return (result.rowCount ?? 0) > 0;
 }
 
 const searchCondition = `

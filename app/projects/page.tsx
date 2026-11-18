@@ -1,5 +1,8 @@
+// Acknowledgment: The create, edit, and delete workflow was taught step by step by vs code copilot. Thank you.
+
 import { Suspense } from 'react';
 import { connection } from 'next/server';
+import Link from 'next/link';
 import ProjectSearch from '@/components/ProjectSearch';
 import Pagination from '@/components/Pagination';
 import ProjectCards from '@/components/ProjectCards';
@@ -34,7 +37,15 @@ async function ProjectSearchResults({ searchParams }: { searchParams: SearchPara
 export default function ProjectsPage({ searchParams }: { searchParams: SearchParams }) {
     return (
         <main>
-            <h2 className="mb-4 text-3xl font-bold">Projects Overview</h2>
+            <div className="mb-4 flex items-center justify-between gap-4">
+                <h2 className="text-3xl font-bold">Projects Overview</h2>
+                <Link
+                    href="/projects/create"
+                    className="rounded bg-[#173b55] px-4 py-2 font-semibold text-white"
+                >
+                    Create Project
+                </Link>
+            </div>
             <p>Explore my open source and school projects.</p>
             <Suspense fallback={<p>Loading search...</p>}>
                 <ProjectSearch />
